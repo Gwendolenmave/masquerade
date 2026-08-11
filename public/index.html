@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-default-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Masquerade — Local blind model comparison</title>
+  <meta name="description" content="A local-first blind comparison tool for persona prompts.">
+  <link rel="stylesheet" href="/styles.css?v=codex-subscription-2">
+  <link rel="stylesheet" href="/theme.css?v=theme-2">
+</head>
+<body>
+  <header class="masthead">
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
+      <span class="theme-toggle__mark" aria-hidden="true"></span>
+      <span id="theme-toggle-label"></span>
+    </button>
+    <div class="eyebrow">Public edition · local only</div>
+    <h1>Masquerade</h1>
+    <p class="lede">A quiet blind tasting for persona voices. The same script, the same scene, different guests.</p>
+  </header>
+
+  <main>
+    <div class="steps" aria-label="Progress">
+      <span class="step is-active" data-step-marker="1">I · Materials</span>
+      <span class="step" data-step-marker="2">II · Guests</span>
+      <span class="step" data-step-marker="3">III · The sitting</span>
+      <span class="step" data-step-marker="4">IV · Unmasked</span>
+    </div>
+
+    <section class="panel" data-step="1">
+      <div class="section-heading">
+        <div><span class="kicker">The script</span><h2>Bring the voice and its history</h2></div>
+        <p>Start with the included Arti kit or bring your own. Imports stay local unless you explicitly send selected scenes to an AI curator or comparison endpoint.</p>
+      </div>
+
+      <div class="two-column">
+        <div class="upload-card">
+          <div class="source-title">Persona source</div>
+          <div class="source-options" role="radiogroup" aria-label="Persona source">
+            <label class="source-option">
+              <input type="radio" name="persona-source" value="preset" checked>
+              <span><strong>Use Artemis</strong><small>Public Delos default · ready immediately</small></span>
+            </label>
+            <label class="source-option">
+              <input type="radio" name="persona-source" value="import">
+              <span><strong>Import my persona</strong><small>Bring your own Markdown or text prompt pack</small></span>
+            </label>
+          </div>
+          <div id="persona-preset-status" class="source-status">Loading the public Arti persona…</div>
+          <div id="persona-upload-panel" hidden>
+            <p class="hint">Names such as identity, relationship, response-style, and intimacy are recognized automatically.</p>
+            <input id="persona-files" type="file" accept=".md,.txt,text/plain,text/markdown" multiple>
+          </div>
+          <div id="persona-list" class="file-list" aria-live="polite"></div>
+        </div>
+
+        <div class="upload-card">
+          <div class="source-title">Conversation source</div>
+          <div class="source-options" role="radiogroup" aria-label="Conversation source">
+            <label class="source-option">
+              <input type="radio" name="conversation-source" value="preset" checked>
+              <span><strong>Use the example</strong><small>You and Arti · everyday couple chat</small></span>
+            </label>
+            <label class="source-option">
+              <input type="radio" name="conversation-source" value="import">
+              <span><strong>Import my conversation</strong><small>Test the turns that matter in your own history</small></span>
+            </label>
+          </div>
+          <div id="conversation-upload-panel" hidden>
+            <p class="hint">Telegram JSON, a JSON array, JSONL, or plain lines in “Name: message” form.</p>
+            <input id="conversation-file" type="file" accept=".json,.jsonl,.txt,application/json,text/plain">
+          </div>
+          <div id="conversation-status" class="file-list" aria-live="polite"></div>
+          <div id="participant-picker" hidden>
+            <label class="subfield" for="user-name">Which name is yours in this import?</label>
+            <select id="user-name" disabled><option value="">Import a conversation first</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="case-area" class="case-area" hidden>
+        <div class="section-heading compact">
+          <div><span class="kicker">The scenes</span><h2 id="choose-scenes"></h2></div>
+          <p id="case-count"></p>
+        </div>
+        <div id="pack-list" class="pack-list"></div>
+        <div class="curation-card">
+          <div>
+            <strong id="curation-title">Local scene selection</strong>
+            <p id="curation-status" class="hint">Deterministic recommendations run on this computer.</p>
+          </div>
+          <button id="restore-local-curation" class="secondary" type="button" hidden>Restore local picks</button>
+          <details id="ai-curation" hidden>
+            <summary>Use AI deep curation for my imported chat</summary>
+            <p class="privacy-note">Masquerade first prepares up to 24 candidate scenes locally — up to 12 for each public profile. Only that reduced slate is sent to the endpoint below; your API key is kept in memory for this call and is never saved.</p>
+            <div class="curator-fields">
+              <label>API base URL<input id="curator-base-url" type="url" autocomplete="off" placeholder="https://…/v1"></label>
+              <label>Model<input id="curator-model" autocomplete="off" placeholder="provider/model-id"></label>
+              <label>API key<input id="curator-api-key" type="password" autocomplete="new-password" placeholder="kept in memory only"></label>
+            </div>
+            <label class="consent-line"><input id="curator-consent" type="checkbox"> I understand that the reduced candidate scenes will be sent to this endpoint.</label>
+            <button id="run-ai-curation" class="secondary" type="button">Let AI refine the two packs</button>
+          </details>
+        </div>
+        <details class="case-editor">
+          <summary>Fine-tune the selected scenes</summary>
+          <div id="case-list" class="case-list"></div>
+        </details>
+      </div>
+
+      <div class="actions"><button id="to-guests" class="primary" disabled>Continue to the guest list</button></div>
+    </section>
+
+    <section class="panel" data-step="2" hidden>
+      <div class="section-heading">
+        <div><span class="kicker">The guest list</span><h2 id="choose-guests"></h2></div>
+        <p>Every candidate is built from the same frozen persona, context, target, and case order. The mask-to-candidate mapping stays sealed until reveal.</p>
+      </div>
+      <aside id="codex-access" class="codex-access">
+        <div>
+          <span class="kicker">Local subscription · Beta</span>
+          <h3>Use the Codex subscription already on this computer</h3>
+          <p>Masquerade can use Codex app-server with a ChatGPT subscription login. Authentication stays in Codex; Masquerade never reads or stores the tokens.</p>
+          <small id="codex-status">Not checked yet. The API endpoint option remains available.</small>
+        </div>
+        <div class="codex-actions">
+          <button id="check-codex" class="secondary" type="button">Check this computer</button>
+          <button id="login-codex" class="secondary" type="button" hidden>Sign in with ChatGPT</button>
+          <button id="fill-codex-guests" class="primary" type="button" hidden>Use Codex models as guests</button>
+        </div>
+      </aside>
+      <datalist id="codex-model-options"></datalist>
+      <div id="provider-list" class="provider-list"></div>
+      <button id="add-provider" class="text-button" type="button">＋ Add another candidate</button>
+
+      <fieldset class="settings">
+        <legend>Shared sampling controls</legend>
+        <label>Temperature <input id="temperature" type="number" value="0.7" min="0" max="2" step="0.1"></label>
+        <label>Maximum tokens <input id="max-tokens" type="number" value="700" min="32" max="8192" step="1"></label>
+        <label>Timeout, seconds <input id="timeout" type="number" value="60" min="1" max="180" step="1"></label>
+        <label>Codex reasoning
+          <select id="codex-effort">
+            <option value="low" selected>Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="xhigh">Extra high</option>
+          </select>
+        </label>
+      </fieldset>
+      <p class="privacy-note">API keys pass only to the loopback server's request memory for the run and are cleared from the page afterward. Codex subscription candidates use the local Codex credential store and reasoning control; temperature and maximum tokens apply only to API candidates. For the strictest A/B test, compare candidates using the same connection type.</p>
+      <div class="actions split">
+        <button class="secondary" data-back="1">Back</button>
+        <button id="begin-run" class="primary"></button>
+      </div>
+    </section>
+
+    <section class="panel" data-step="3" hidden>
+      <div class="section-heading">
+        <div><span class="kicker">The sitting</span><h2 id="sealed-title"></h2></div>
+        <p id="score-hint"></p>
+      </div>
+      <div id="run-wait" class="wait-card" hidden>
+        <div class="ornament" aria-hidden="true">✦</div>
+        <p id="preparing-copy"></p>
+        <small>Calls may take a while. Every request uses the same frozen scene payload.</small>
+      </div>
+      <div id="rating-room" hidden>
+        <div class="case-nav">
+          <button id="previous-case" class="secondary">← Previous</button>
+          <span id="case-position"></span>
+          <button id="next-case" class="secondary">Next →</button>
+        </div>
+        <article class="scene-card">
+          <div class="scene-meta" id="scene-meta"></div>
+          <h3>The line to answer</h3>
+          <blockquote id="scene-target"></blockquote>
+          <details><summary>Show the frozen context</summary><div id="scene-context" class="context"></div></details>
+        </article>
+        <div id="response-grid" class="response-grid"></div>
+        <div class="reveal-bar">
+          <span id="rating-progress"></span>
+          <button id="reveal" class="primary" disabled></button>
+        </div>
+      </div>
+      <div class="actions"><button class="secondary" data-back="2">Back to configuration</button></div>
+    </section>
+
+    <section class="panel" data-step="4" hidden>
+      <div class="reveal-header">
+        <div class="ornament" aria-hidden="true">❧</div>
+        <h2 id="revealed-title"></h2>
+        <p>Hard failures are ranked first, then mean score. “Reported model” is only the model field returned by the provider; it is not server-side attestation.</p>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Rank</th><th>Mask</th><th>Candidate</th><th>Requested / reported model</th><th>Mean</th><th>0s</th><th>Wins</th></tr></thead>
+        <tbody id="summary-body"></tbody>
+      </table></div>
+      <div id="mapping-list" class="mapping-list"></div>
+      <div class="actions split">
+        <button id="new-session" class="secondary"></button>
+        <a id="export-session" class="button primary" download>Export session JSON</a>
+      </div>
+    </section>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+  <footer><span>Masquerade v0.2</span><span>Loopback only · no database · no telemetry</span></footer>
+  <script type="module" src="/theme.js?v=theme-2"></script>
+  <script type="module" src="/app.js?v=user-and-arti-2"></script>
+</body>
+</html>

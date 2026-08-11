@@ -1,0 +1,16 @@
+export const COPY = Object.freeze({
+  begin: "Begin the Masquerade",
+  chooseGuests: "Choose the guests for tonight",
+  chooseScenes: "Choose tonight's scenes",
+  sealed: "The masks remain sealed",
+  privateNote: "A private note, if you wish…",
+  nextGuest: "The next guest awaits",
+  unmask: "Unmask the Ballroom",
+  revealed: "The masks come off.",
+  farewell: "Until the next ball.",
+  emptyChair: "This chair remained empty.",
+  preparing: "The ballroom is being prepared…",
+  scoreHint: "Judge the voice, not the name behind the mask.",
+  enterNight: "Enter the night",
+  returnDaylight: "Return to daylight",
+});

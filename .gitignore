@@ -1,0 +1,6 @@
+data/sessions/*.json
+!data/sessions/.gitkeep
+codex-project-profile.md
+.DS_Store
+node_modules/
+npm-debug.log*

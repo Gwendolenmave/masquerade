@@ -1,0 +1,25 @@
+{
+  "name": "masquerade",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A local-first, provider-neutral blind comparison tool for persona prompts.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Gwendolenmave/masquerade.git"
+  },
+  "homepage": "https://github.com/Gwendolenmave/masquerade#readme",
+  "bugs": {
+    "url": "https://github.com/Gwendolenmave/masquerade/issues"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "scan:public": "node scripts/scan-public.mjs",
+    "verify": "npm test && npm run scan:public"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
