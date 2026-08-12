@@ -4,15 +4,15 @@
 
 **Find out which model can actually carry your persona — without seeing the names first.**
 
-Masquerade is a small local web app for blind-comparing persona responses. Give it a persona, a conversation, and two or more real model connections. It turns useful user-authored turns into test scenes, freezes the persona and context for each scene, masks the candidates, and waits until you have scored every successful answer before revealing who was who.
+Masquerade is a small local web app for blind-comparing persona responses. Give it a persona, a conversation, and two or more real model connections. It turns useful user-authored turns into test scenes, freezes the same persona and context for each scene, hides the candidates behind masks, and waits until you have scored every successful answer before revealing who was who.
 
-The public edition opens ready to use: a public Artemis persona and a fictional You-and-Arti conversation are already selected. You can replace either one with your own files whenever you want to test the voice and history that actually matter to you.
+The public edition is ready to use out of the box: a public Artemis persona and a fictional You-and-Arti conversation are already selected. You can replace either one with your own files whenever you want to test the voice and history that actually matter to you.
 
-> **Status: v0.2 public preview.** The complete local path works: prepare materials, select scenes, connect candidates, run, rate, reveal, and export. There is no hosted Masquerade service, model, account, telemetry, or published package. Clone the repository and run it locally.
+> **Status: v0.2 public preview.** The full local workflow works today: prepare materials, select scenes, connect candidates, run, rate, reveal, and export. There is no hosted Masquerade service, built-in model, account system, telemetry, or published package. Clone the repository and run it locally.
 >
 > You bring the model access. Masquerade supports OpenAI-compatible Chat Completions endpoints and an optional local Codex/ChatGPT subscription adapter marked **Beta**.
 
-The mask is methodological, not theatrical decoration: candidate identities and transport evidence stay out of the browser's sealed session view until reveal. The cream-paper daylight theme and black, oxblood, and antique-gold night theme describe the same workflow; the theme never changes a prompt.
+The mask is part of the method, not just the theatre: candidate identities and transport evidence stay out of the browser's sealed session view until reveal. The cream-paper daylight theme and the black, oxblood, and antique-gold night theme present the same workflow; changing the theme never changes a prompt.
 
 ## The 90-second version
 
@@ -33,11 +33,11 @@ example chat or your chat ─────┘                              │
 Masquerade is for questions such as:
 
 - Which model keeps a familiar voice after several turns of context?
-- Which one handles correction, compressed messages, topic changes, practical help, or affection without losing the persona?
+- Which one handles corrections, short messages, topic changes, practical help, or affection without losing the persona?
 - Does a larger model actually feel better in the conversations you care about?
-- Is a new prompt revision better, or did the model name influence your judgment?
+- Is a new prompt revision really better, or did the model name influence your judgment?
 
-It is **not** an automated correctness benchmark, safety grader, public leaderboard, or statistically conclusive model ranking. You are the judge, and one response per scene is still one sample.
+It is **not** an automated correctness benchmark, safety grader, public leaderboard, or statistically conclusive model ranking. You are the judge, and one response to one scene is still only one sample.
 
 ## Start from zero
 
@@ -64,18 +64,18 @@ $env:MASQUERADE_PORT=4180
 npm start
 ```
 
-The server always binds to `127.0.0.1`. This project is a single-user local tool; it is not a remotely hosted web application and does not include remote authentication.
+The server always binds to `127.0.0.1`. Masquerade is a single-user local tool, not a remotely hosted web app, and it does not include remote authentication.
 
 ## Your first sitting needs no files
 
 1. Leave **Use Artemis** and **Use the example** selected.
-2. Review the ready-made scene pack. The default is the ordinary `core` pack.
+2. Review the ready-made scene pack. The ordinary `core` pack is selected by default.
 3. Continue to the guest list.
 4. Add two to eight real candidates using either API endpoints or the local Codex subscription adapter.
 5. Begin the Masquerade, score every successful response, and reveal the identities.
 6. Export the session JSON if you want a reproducible record.
 
-The included example is fictional, ordinary, non-explicit, and public. Artemis is the only AI persona. `You` is the generic human participant, not a second persona.
+The included example is fictional, ordinary, non-explicit, and safe to publish. Artemis is the only AI persona. `You` is the generic human participant, not a second persona.
 
 ## Bring your own materials
 
@@ -104,17 +104,17 @@ Masquerade accepts:
 - JSONL with one message object per line;
 - plain text in `Name: message` form, with optional `[timestamp]` prefixes.
 
-After import, choose which participant name is yours. Masquerade tests that participant's turns as user targets; it uses the preceding turns as context and, when available, keeps the following partner reply as a private reference for your own comparison.
+After import, choose which participant name is yours. Masquerade uses that participant's turns as user targets and the preceding turns as context. When there is an immediate reply from the other participant, it also keeps that reply as a private reference for your own comparison.
 
 Media, reactions, tool calls, and platform-specific message objects are not reconstructed. Text is the evaluation unit.
 
 ## How scenes are selected
 
-The default recommender is deterministic and local. It examines user-authored turns, attaches diagnostic tags, and builds diverse packs around ordinary conversation, technical help, correction, writing, compressed messages, longer context, topic switches, and optional intimacy.
+The default recommender is deterministic and runs entirely on your computer. It examines user-authored turns, attaches diagnostic tags, and builds diverse packs around ordinary conversation, technical help, correction, writing, compressed messages, longer context, topic switches, and optional intimacy.
 
-No model is called for this step. Assistant wording can confirm recent continuity, but it cannot activate the optional intimacy profile by itself.
+No model is called for this step. Assistant wording may confirm recent continuity, but it cannot activate the optional intimacy profile by itself.
 
-For an imported conversation, **AI deep curation** is optional. Masquerade first reduces the conversation locally to at most 24 candidate scenes — up to 12 for each public profile. Only that reduced slate is sent to the curator endpoint after you enter its connection details and tick the explicit consent box. The returned IDs are validated against the supplied slate; invalid or out-of-profile selections are rejected, and the local pack remains available as a fallback.
+For an imported conversation, **AI deep curation** is optional. Masquerade first narrows the conversation locally to at most 24 candidate scenes — up to 12 for each public profile. Only that reduced slate is sent to the curator endpoint after you enter its connection details and tick the explicit consent box. Returned IDs must come from the supplied slate and stay in their original profile; invalid selections are rejected, and the local pack is always available as a fallback.
 
 ## Connect the guests
 
@@ -122,35 +122,35 @@ For an imported conversation, **AI deep curation** is optional. Masquerade first
 
 Enter an API root such as `https://provider.example/v1`, a model identifier, and an API key if the endpoint requires one. Masquerade appends `/chat/completions` unless the URL already ends with that path. It sends a non-streaming Chat Completions request with the frozen `messages`, requested temperature, and requested maximum tokens.
 
-The response's `model` field is recorded as provider-reported evidence. It is **not** independent attestation that the provider served that exact model.
+The response's `model` field is recorded as provider-reported evidence, but it does **not** independently verify which model the provider actually served.
 
 ### Local Codex subscription — Beta
 
-Masquerade can also ask the Codex installation already on the same computer to use a ChatGPT-managed subscription login:
+Masquerade can also use a Codex installation on the same computer with a ChatGPT-managed subscription login:
 
 1. Install or update the Codex CLI or Codex desktop app.
 2. Sign in with ChatGPT through Codex, either beforehand with `codex login` or from Masquerade's guest-list page.
-3. Choose **Check this computer**. Masquerade reads the picker-visible model list from Codex and lets you add available models as guests.
+3. Choose **Check this computer**. Masquerade reads the models currently visible in Codex's model picker and lets you add available ones as guests.
 
-Authentication remains owned by Codex. Masquerade never receives or stores the OAuth tokens, and it deliberately refuses to treat an API-key-authenticated Codex session as a subscription connection.
+Codex remains responsible for authentication. Masquerade never receives or stores the OAuth tokens, and it deliberately refuses to treat an API-key-authenticated Codex session as a subscription connection.
 
-The adapter uses the official [Codex app-server protocol](https://developers.openai.com/codex/app-server) over local stdio. It currently opts into app-server's experimental API capability for fields used to create a tightly restricted ephemeral thread, so Masquerade labels this connection **Beta**. Available models and reasoning efforts come from the signed-in account at runtime; the repository does not promise a fixed model list.
+The adapter uses the official [Codex app-server protocol](https://developers.openai.com/codex/app-server) over local stdio. It currently opts into app-server's experimental API capability to create a tightly restricted ephemeral thread, which is why Masquerade labels this connection **Beta**. Available models and reasoning efforts are read from the signed-in account at runtime; the repository does not hard-code or promise a fixed model list.
 
-Masquerade checks the Codex desktop executable on Windows and then `codex` on `PATH`. To select an exact executable, set `MASQUERADE_CODEX_BIN` before starting the app.
+On Windows, Masquerade looks for the Codex desktop executable first and then checks for `codex` on `PATH`. To choose an exact executable, set `MASQUERADE_CODEX_BIN` before starting the app.
 
 ### What a controlled comparison means here
 
 Masquerade's core gives every candidate the same frozen persona, context, target, and case order. API candidates receive the same Chat Completions `messages` array and shared sampling controls. Codex candidates receive the same content through the app-server instruction-and-turn shape and share one reasoning-effort control.
 
-Temperature and `max_tokens` do not have equivalent controls on the current Codex path. For the strictest A/B comparison, use the **same connection type** for every candidate. A mixed API/Codex sitting remains useful as a human preference comparison, but it is not byte-identical at the transport layer.
+The current Codex path does not expose controls equivalent to temperature and `max_tokens`. For the strictest A/B comparison, use the **same connection type** for every candidate. Mixing API and Codex candidates is still useful for human preference testing, but the transport layer is not byte-identical.
 
-Candidate order is randomized once per session using cryptographic randomness. Before reveal, the browser receives answer text or a generic failure placeholder — not labels, endpoints, requested models, provider-reported models, transport evidence, latency, usage, or provider-specific error details. Full non-secret evidence remains in the local session file.
+Candidate order is randomized once per session using cryptographic randomness. Before reveal, the browser receives only answer text or a generic failure placeholder — not labels, endpoints, requested models, provider-reported models, transport evidence, latency, usage, or provider-specific error details. The full non-secret evidence remains in the local session file.
 
-Scores are exactly `5`, `4`, `3`, `2`, or `0`. Masquerade reserves `0` for a hard failure. Reveal unlocks only after every successful response has a score; failed calls do not require a synthetic rating. The summary sorts by fewest hard failures, then mean score, then wins. Tied top scores each count as a win.
+Scores are exactly `5`, `4`, `3`, `2`, or `0`. Masquerade reserves `0` for a hard failure. Reveal unlocks only after every successful response has a score; failed calls do not need a synthetic rating. The summary sorts by fewer hard failures, then higher mean score, then more wins. Tied top scores each count as a win.
 
 ## Privacy boundary
 
-Being local-first does not mean every model call stays local. The boundary depends on the connection you choose.
+Local-first does not mean every model call stays on your computer. The real boundary depends on the connection you choose.
 
 | Action | What stays local | What may leave the computer |
 | --- | --- | --- |
@@ -167,9 +167,9 @@ Additional guarantees:
 - Provider calls go only to the base URLs entered for selected candidates or the explicitly selected curator.
 - Codex launches in a fresh empty temporary directory with API override variables removed. Tools, apps, plugins, web search, workspace roots, and network access are disabled for comparison turns; threads are ephemeral.
 - Session JSON is written atomically under `data/sessions/`, which is ignored by Git. The store requests owner-only file permissions where the operating system supports them.
-- Session files and exports contain the exact assembled prompt messages for reproducibility. That includes persona and conversation content. Treat them as private data.
+- Session files and exports contain the exact assembled prompt messages for reproducibility. That includes persona and conversation content, so treat those files as private data.
 
-Masquerade does not operate a proxy or cloud service. A remote model provider still receives the content sent to it and applies its own privacy, retention, training, billing, and account terms. Only an endpoint running entirely on your machine keeps the model request on your machine.
+Masquerade does not operate a proxy or cloud service. A remote model provider still receives the content sent to it and applies its own privacy, retention, training, billing, and account terms. Only an endpoint running entirely on your machine keeps the model request itself on your machine.
 
 ## Project map
 
@@ -194,7 +194,7 @@ masquerade/
 └── LICENSE                     governing noncommercial licence
 ```
 
-If you are asking a local AI to modify or deploy Masquerade, give it [ARCHITECTURE.md](ARCHITECTURE.md) before it edits the code. That document defines the public/private boundary, stable data contracts, prompt parity rules, provider seams, blind-state rules, and release gates.
+If you ask a local AI to modify or deploy Masquerade, give it [ARCHITECTURE.md](ARCHITECTURE.md) before it edits the code. That document defines the public/private boundary, stable data contracts, prompt parity rules, provider seams, blind-state rules, and release gates.
 
 ## Verify the source
 
@@ -202,7 +202,7 @@ If you are asking a local AI to modify or deploy Masquerade, give it [ARCHITECTU
 npm run verify
 ```
 
-This runs the offline test suite and the public-tree privacy scan. The tests use in-process response stubs and make no provider calls. They cover import formats, scene selection, persona compilation, provider behavior, Codex isolation configuration, blind-state identity sealing, ratings and reveal, starter materials, UI source controls, and both visual themes. The scanner inspects the actual Git publication candidates, refuses an empty walk, and rejects runtime sessions, private machine markers, credential-bearing paths, and secret-like content.
+This runs the offline test suite and the public-tree privacy scan. The tests use in-process response stubs and make no provider calls. They cover import formats, scene selection, persona compilation, provider behavior, Codex isolation configuration, blind-state identity sealing, ratings and reveal, starter materials, UI source controls, and both visual themes. The scanner checks the actual Git publication candidates, refuses an empty walk, and rejects runtime sessions, private machine markers, credential-bearing paths, and secret-like content.
 
 For a release, also complete one local browser walkthrough:
 
@@ -219,11 +219,11 @@ Do not use private persona or conversation material for a public screenshot, fix
 - OpenAI-compatible providers must support the Chat Completions request and response shape used here.
 - Codex subscription support depends on a compatible local Codex installation, a ChatGPT-managed login, account-visible models, and experimental app-server fields used by this adapter.
 - Text only. Media, tools, function calls, and platform-specific chat features are not replayed.
-- No automatic judge. Masquerade records your ratings; it does not claim an objective winner.
-- No confidence intervals or significance test. Re-run sittings when sampling variance matters.
-- The mask prevents ordinary pre-reveal identity metadata from reaching the page. It is not a security boundary against the computer owner reading local session files or modifying the source.
-- Provider output can identify itself in prose. Masquerade does not rewrite candidate answers to hide self-identification.
-- A session is reproducible as an input record, not as a guarantee that a nondeterministic provider will return the same text again.
+- There is no automatic judge. Masquerade records your ratings; it does not claim an objective winner.
+- There are no confidence intervals or significance tests. Re-run sittings when sampling variance matters.
+- The mask keeps ordinary pre-reveal identity metadata out of the page, but it is not a security boundary against the computer owner reading local session files or modifying the source.
+- A provider's answer can identify the model in its own prose. Masquerade does not rewrite candidate answers to hide self-identification.
+- A session preserves a reproducible input record; it cannot guarantee that a nondeterministic provider will return the same text next time.
 
 ## Licence
 
