@@ -4,15 +4,15 @@
 
 **不先看见名字，也能判断到底哪一个模型真正接得住你的人格。**
 
-Masquerade 是一个轻量的本地盲测网页工具。给它一套 persona、一段对话，再接上两个或更多真实模型，它会从你写过的轮次里挑出适合测试的场景，为每个场景冻结同一份 persona 与上下文，把候选模型藏在面具后面；只有等你给所有可评分回答打完分，它才会揭晓谁是谁。
+Masquerade 是一个轻量的本地盲测网页工具。给它一套 persona、一段对话，再接上两个或更多真实模型，它会从你写过的轮次里挑出适合测试的场景，为同一个场景冻结完全一致的输入，把模型身份藏在面具后面，等你评分完成后才揭晓谁是谁。
 
-公开版下载后就能直接开始：公开的 Artemis persona 和一段虚构的 You-and-Arti 对话已经预先选好。你也可以随时把其中任意一项换成自己的文件，用真正属于你们的声音与历史来判断模型。
+公开版下载后就能直接开始：仓库已经准备好公开的 Artemis persona，以及一段虚构的 You-and-Arti 对话。你也可以随时把其中任意一项换成自己的文件，用真正属于你们的声音与历史来判断模型。
 
-> **状态：v0.2 公开预览版。** 目前完整的本地流程已经可用：准备材料、选择场景、连接候选、运行、评分、揭晓与导出。项目没有托管版 Masquerade 服务、内置模型、账号系统、遥测或已发布安装包；克隆仓库后即可在本机运行。
+> **状态：v0.2 公开预览版。** 目前完整的本地流程已经可用：准备材料、选择场景、连接候选、运行、评分、揭晓与导出。项目没有托管版 Masquerade 服务、内置模型、账号系统、遥测或已发布安装包。
 >
 > 模型访问由使用者自己提供。Masquerade 支持兼容 OpenAI Chat Completions 的接口，也提供一个标记为 **Beta** 的本地 Codex/ChatGPT 订阅适配器。
 
-这里的面具首先是一种测试方法，而不只是舞会装饰：揭晓之前，浏览器拿不到候选身份与传输证据。奶油纸张般的浅色模式，以及黑色、牛血红与旧金色组成的深色模式，呈现的是同一套流程；切换主题从不会改变 prompt。
+这里的面具首先是一种测试方法，而不只是舞会装饰：揭晓之前，候选身份不会进入浏览器的 sealed session 视图。奶油纸张般的浅色模式，以及黑色、牛血红与旧金色组成的深色模式，只改变呈现方式，从不会改变 prompt。
 
 ## 90 秒理解它
 
@@ -37,9 +37,9 @@ Masquerade 适合回答这些问题：
 - 更大的模型在你真正在意的对话里，是否真的更好？
 - 新版 prompt 到底真的更好，还是模型名字影响了你的判断？
 
-它**不是**自动正确性 benchmark、安全评分器、公开排行榜，也不会把一轮结果包装成统计结论。判断者是你，而一个场景的一次回答始终只是一个样本。
+它不是自动正确性 benchmark，也不是公开排行榜。判断者是你，而一个场景的一次回答始终只是一个样本。
 
-## 从零开始
+## 三行开始
 
 Masquerade 需要 **Node.js 20 或更新版本**，没有运行时第三方依赖。
 
@@ -51,48 +51,44 @@ npm start
 
 打开 <http://127.0.0.1:4173>。
 
-如需改用另一个 loopback 端口：
+服务始终绑定 `127.0.0.1`。如需改用另一个 loopback 端口，在启动前设置 `MASQUERADE_PORT` 即可。
 
-```sh
-MASQUERADE_PORT=4180 npm start
-```
+## 一场舞会怎么玩
 
-PowerShell 写法：
+1. 直接使用仓库自带的 Artemis persona 与示例对话，或者换成你自己的材料。
+2. 让 Masquerade 从对话里推荐测试场景；你可以直接选一整套，也可以再手动微调具体轮次。
+3. 添加 **2–8** 个真实模型候选。
+4. 开始 Masquerade。对于同一种连接类型，每个候选都会回答同一个已经冻结的场景输入。
+5. 给每个成功回答打 `5`、`4`、`3`、`2` 或 `0` 分；`0` 专门表示 hard failure。你也可以给任意候选留下可选的私人评论。
+6. 所有成功回答评分完成后，点击 **Unmask the Ballroom**。Masquerade 会揭晓候选身份，并允许你导出完整 session JSON。
 
-```powershell
-$env:MASQUERADE_PORT=4180
-npm start
-```
+供应商调用失败时不需要伪造一个分数。汇总会先看你实际打出的 hard failure，再比较平均分和场景 win；并列最高分都会记作一次 win。
 
-服务始终绑定 `127.0.0.1`。Masquerade 是一个单人本地工具，不是远程托管网页，也没有远程访问所需的账号与鉴权机制。
-
-## 第一次运行不需要准备文件
-
-1. 保持 **Use Artemis** 与 **Use the example** 处于选中状态。
-2. 查看已经准备好的场景包；默认选中普通的 `core` 组合。
-3. 进入 guest list。
-4. 用 API 接口或本地 Codex 订阅适配器添加两个到八个真实候选。
-5. 开始 Masquerade，为每个成功回答评分，然后揭晓身份。
-6. 如果希望留下可复核记录，导出 session JSON。
-
-内置样例是虚构、日常、非露骨且适合公开的。Artemis 是唯一的 AI persona；`You` 只是通用的人类参与者，不是第二个人格。
-
-## 换成你自己的材料
+## 换成你自己的 persona 和对话
 
 ### Persona 文件
 
-可以导入一份或多份 Markdown / 文本文件。Masquerade 会识别常见文件名，你也可以在界面里修正每一份文件的角色。
+Masquerade 可以导入一份或多份 Markdown / 纯文本 persona 文件。**它并不要求你使用某一种固定的人格 prompt 架构。** 只有一份完整 prompt 也完全可以；如果你本来就把 persona 拆成多个文件，也可以直接一起导入。
 
-| 角色 | 用途 | 会进入哪些组合 |
+仓库自带的 Artemis starter kit 会把 prompt 分成 `identity`、`relationship`、`response-style`，再加一个可选的 `intimacy`，只是因为我们的 Public Delos persona 本来就是这样组织的。**这只是示例，不是其他用户需要照抄的通用规范。**
+
+Masquerade 内部会把你导入的文件映射到一小组 role，目的是让同一套 prompt 可以稳定、可复现地编译给所有候选：
+
+| Masquerade role | 在程序内部代表什么 | 会进入哪些组合 |
 | --- | --- | --- |
-| `identity` | persona 是谁 | 两种组合 |
-| `relationship` | persona 怎样与使用者相处 | 两种组合 |
-| `response-style` | 声音、节奏与回复习惯 | 两种组合 |
-| `core` | 其他通用指令块 | 两种组合 |
-| `intimacy` | 可选的成人亲密指引 | 仅 `core+intimacy` |
-| `memory-policy` | 记忆治理，不属于普通回复 prompt | 刻意排除 |
+| `identity` | 可选的基础身份块 | 两种组合 |
+| `relationship` | 可选的关系块 | 两种组合 |
+| `response-style` | 可选的声音 / 回复风格块 | 两种组合 |
+| `core` | 通用指令，或不需要特殊分类的其他文件 | 两种组合 |
+| `intimacy` | 可选的成人亲密块 | 仅 `core+intimacy` |
 
-编译顺序固定为：`identity`、`relationship`、`response-style`、通用 `core` 文件，最后才是可选的 `intimacy`。同一角色中的文件按文件名排序。公开版只支持 `core` 与 `core+intimacy` 两种组合，不包含 sensitive profile。
+Masquerade 会根据常见文件名自动猜测 role，你也可以在界面里手动修正。无法识别的文件默认归到 `core`。
+
+为了保证可复现，多文件模式下 Masquerade 会按照固定的内部顺序编译基础 role：`identity` → `relationship` → `response-style` → `core`；同一个 role 内按文件名排序。`core+intimacy` 会在最后再追加 `intimacy`。**这是 Masquerade 自己的编译规则，不是在建议你应该怎样设计 persona。**
+
+如果你在 role 选择器里看到 `memory-policy`，它只是为了兼容某些 prompt pack 中额外存在的“记忆治理说明”而保留的排除标记。被标成这个 role 的文件不会进入候选模型的 prompt。绝大多数用户可以完全忽略它。
+
+公开版提供两种 prompt profile：`core` 与 `core+intimacy`。
 
 ### 对话文件
 
@@ -104,126 +100,89 @@ Masquerade 支持：
 - 每行一个 message 对象的 JSONL；
 - `名字: 消息` 形式的纯文本，也可以在前面加 `[时间]`。
 
-导入后，选择哪一个名字是你。Masquerade 会把这个参与者写下的轮次作为 user target，把前面的轮次作为上下文；如果下一条正好是另一位参与者的回答，也会把它保留下来，作为你自己比较时可参考的原回答。
+导入后，选择哪一个名字是你。Masquerade 会把这个参与者写下的轮次作为测试 target，并保留最多前 10 轮作为上下文；如果下一条正好是另一位参与者的直接回答，也可以把它保留下来，作为你自己比较时可参考的原回答。
 
 媒体、reaction、tool call 与平台特有 message 对象不会被还原。公开版以文本轮次为测试单位。
 
-## 场景是怎样选出来的
+### 场景怎么选
 
-默认推荐器采用确定性规则，并且完全在本机运行。它会检查你写下的轮次，为它们附加诊断标签，再从普通对话、技术帮助、纠正、写作、极短消息、较长上下文、话题切换和可选亲密场景中组成尽量多样的测试包。
+默认推荐器采用确定性本地规则，不会调用模型。它会尽量挑出不同类型的场景，包括普通对话、技术帮助、纠正、写作、极短消息、较长上下文、话题切换，以及可选的亲密场景。
 
-这一步不会调用模型。助手之前的表达可以帮助确认最近的连续性，但不能单独激活可选的 intimacy 组合。
-
-对于导入对话，**AI deep curation** 是可选项。Masquerade 会先在本机把整段聊天缩小成最多 24 个候选场景，也就是每种公开 profile 最多 12 个；只有这份缩减后的候选清单，才会在你填写 curator 接口并勾选明确同意之后发出去。返回的 ID 必须来自原清单，并留在原本的 profile 中；不符合规则的选择会被拒绝，本地推荐包也始终可以恢复。
+对于导入对话，**AI deep curation** 是可选项。Masquerade 会先在本机把整段聊天缩小成最多 24 个候选场景，也就是每种公开 profile 最多 12 个；只有这份缩减后的候选清单，才会在你填写 curator 接口并明确同意之后发出去。Curator 只能从已经提供的 case ID 中挑选，不能改写原场景，也不能把场景挪到另一个 profile。本地推荐包始终可以恢复。
 
 ## 连接候选模型
 
 ### 兼容 OpenAI 的 API
 
-填写类似 `https://provider.example/v1` 的 API root、模型 ID，以及接口需要时的 API key。除非 URL 已经以 `/chat/completions` 结尾，Masquerade 会自动追加这段路径。请求使用非流式 Chat Completions 格式，包含冻结后的 `messages`、temperature 与最大 token 数。
+填写类似 `https://provider.example/v1` 的 API root、模型 ID，以及接口需要时的 API key。除非 URL 已经以 `/chat/completions` 结尾，Masquerade 会自动追加这段路径，然后发送非流式 Chat Completions 请求，内容包括已经冻结的 `messages`、temperature 与最大 token 设置。
 
-响应中的 `model` 字段会作为 provider 返回的模型标识保存，但它**不能**独立证明供应商实际提供的就是这个模型。
+供应商返回的 `model` 字段会作为 provider 自己报告的模型标识保存，揭晓时可以参考，但它不能独立证明供应商实际提供的一定就是这个模型。
 
 ### 本地 Codex 订阅 — Beta
 
-Masquerade 也可以调用同一台电脑上已经安装的 Codex，并使用由 ChatGPT 管理的订阅登录：
+Masquerade 也可以调用同一台电脑上已经安装的 Codex，并使用由 ChatGPT 管理的订阅登录。
 
-1. 安装或更新 Codex CLI / Codex 桌面应用。
-2. 在 Codex 中使用 ChatGPT 登录；可以先运行 `codex login`，也可以从 Masquerade 的 guest-list 页面发起登录。
-3. 点击 **Check this computer**。Masquerade 会读取 Codex 模型选择器当前可见的模型，再让你把可用模型加入 guest list。
+1. 安装或更新 Codex CLI / Codex 桌面应用，并在 Codex 中使用 ChatGPT 登录。
+2. 在 Masquerade 里点击 **Check this computer**。
+3. 从当前 Codex 账号可见的模型中选择候选。
 
-登录状态和凭据始终由 Codex 自己管理。Masquerade 不会收到或保存 OAuth token，也不会把 API-key 登录的 Codex 会话当成订阅连接。
+登录状态和凭据始终由 Codex 自己管理，Masquerade 不会读取或保存它的 OAuth token。这条适配器通过本地 stdio 使用官方 Codex app-server；当前仍依赖 experimental app-server 字段，所以被标记为 **Beta**。可用模型和 reasoning effort 都会在运行时读取，而不是写死在仓库里。
 
-这个适配器通过本地 stdio 使用官方 [Codex app-server 协议](https://developers.openai.com/codex/app-server)。当前实现为了创建严格受限的 ephemeral thread，会启用 app-server 的 experimental API capability，因此 Masquerade 将这条连接标为 **Beta**。可用模型与 reasoning effort 都会在运行时从当前登录账号读取；仓库不会写死或承诺固定的模型列表。
+在 Windows 上，Masquerade 会先寻找 Codex 桌面应用的 executable，再检查 `PATH` 中的 `codex`。如果需要指定确切文件，可以设置 `MASQUERADE_CODEX_BIN`。
 
-在 Windows 上，Masquerade 会先寻找 Codex 桌面应用的 executable，再检查 `PATH` 中的 `codex`。如需指定确切文件，请在启动前设置 `MASQUERADE_CODEX_BIN`。
+## 盲测到底控制了什么
 
-### 这里所说的控制变量
+每个场景开始运行之前，Masquerade 会先冻结一份 persona、上下文、target 与用例顺序。API 候选收到相同的 Chat Completions `messages` 数组和共享采样控制；Codex 候选通过 app-server 传输同样的逻辑内容。
 
-Masquerade core 会为每个候选准备同一份冻结 persona、上下文、target 与用例顺序。API 候选收到相同的 Chat Completions `messages` 数组与采样控制；Codex 候选通过 app-server 的 instruction-and-turn 格式收到同样内容，并共享同一个 reasoning-effort 控制。
+当前 Codex 路径没有与 temperature、`max_tokens` 完全对应的控制，所以最严格的 A/B 测试应该让所有候选使用**同一种连接类型**。把 API 与 Codex 候选放在同一轮里仍然很适合比较人的主观偏好，但传输层并非逐字节相同。
 
-当前 Codex 路径没有与 temperature、`max_tokens` 完全对应的控制。要做最严格的 A/B 测试，请让所有候选使用**同一种连接类型**。把 API 与 Codex 候选放在同一轮里仍然可以比较人的偏好，但传输层并非逐字节相同。
-
-候选顺序会在每个 session 开始时用密码学随机数打乱一次。揭晓之前，浏览器只会收到回答正文或统一的失败占位，不会拿到标签、endpoint、requested model、provider-reported model、传输证据、延迟、usage 或供应商特有错误。不含密钥的完整证据仍保存在本地 session 文件中。
-
-评分只能是 `5`、`4`、`3`、`2` 或 `0`；其中 `0` 专门表示 hard failure。所有成功回答完成评分后才可揭晓，失败调用不需要伪造一个分数。汇总依次按 hard failure 更少、平均分更高、win 更多排序；并列最高分都会记作一次 win。
+候选顺序会在每个 session 开始时随机打乱一次。揭晓之前，浏览器只能拿到匿名 candidate ID、回答正文、评分状态，以及调用失败时统一的失败占位；模型名、endpoint、provider-reported model、传输细节、延迟、usage 和供应商特有错误都会留在 sealed view 之外，直到揭晓。
 
 ## 隐私边界
 
-“本地优先”不等于每一次模型调用都会留在本机。真实边界取决于你选择的连接方式。
+“本地优先”指的是 Masquerade 本身在你的电脑上运行，**并不代表每一次远程模型请求也会留在本机**。
 
 | 操作 | 留在本机的内容 | 可能离开电脑的内容 |
 | --- | --- | --- |
 | 加载 starter kit 或导入文件 | persona、对话、解析、本地推荐 | 无 |
 | 使用 AI curation | 完整导入对话与本地候选生成 | 明确同意后发送的缩减候选清单 |
-| 运行 API 候选 | 本地界面、session store、评分状态 | 编译后的 persona、选定上下文、target、控制参数与发往该 endpoint 的 API 请求 |
+| 运行 API 候选 | 界面、session store、评分状态 | 编译后的 persona、选定上下文、target、控制参数与发往该 endpoint 的请求 |
 | 运行 Codex 候选 | Masquerade session 数据与空白临时工作目录 | 在当前 Codex/ChatGPT 账号边界内处理的测试内容 |
 | 切换主题 | 所有 benchmark 数据 | 无；浏览器 local storage 只保存 `masquerade-color-theme` |
 
-另外还有这些保证：
+几个实际保证：
 
-- HTTP 服务只绑定 `127.0.0.1`，并设置限制严格的 Content Security Policy。
-- API key 只会在所需调用期间从页面进入本地 server；调用结束后会从表单清空，也不会写进 session JSON、日志、URL、浏览器存储或导出文件。
-- 供应商请求只会发往当前候选所填写的 base URL，或者你明确选择的 curator。
-- Codex 会在全新的空白临时目录中启动，并删除 API override 环境变量；比较轮次关闭 tools、apps、plugins、web search、workspace roots 与网络访问，thread 使用 ephemeral 模式。
-- Session JSON 通过临时文件与 rename 原子写入 `data/sessions/`，该目录已被 Git 忽略；操作系统支持时，会请求 owner-only 文件权限。
-- 为了复现输入，session 文件和导出会保存完整组装后的 prompt messages，其中包括 persona 与对话内容，因此请把这些文件视为私人数据。
+- HTTP 服务只绑定 `127.0.0.1`。
+- API key 只在当前调用期间使用；调用结束后会从表单清空，也不会写进 session JSON、日志、URL、浏览器存储或导出文件。
+- Session JSON 与导出为了保证可复现，会保存完整组装后的 prompt messages；其中可能包含你的 persona 与对话，因此请把这些文件视为私人数据。
 
-Masquerade 不经营代理或云服务。远程模型供应商仍然会收到发给它的内容，并应用自己的隐私、保留、训练、计费和账号条款。只有完全运行在你自己电脑上的 endpoint，才能让模型请求本身也留在本机。
+远程模型供应商仍然会收到你发给它的内容，并应用自己的隐私、保留、训练、计费与账号条款。更详细的本地与 Codex 隔离边界见 [Security](SECURITY.md)。
 
-## 项目结构
+## v0.2 的限制
 
-```text
-masquerade/
-├── server.mjs                  loopback HTTP server 与 API routing
-├── lib/
-│   ├── importer.mjs            对话标准化
-│   ├── recommender.mjs         确定性场景推荐
-│   ├── curator.mjs             需要同意的可选 AI curation
-│   ├── prompt.mjs              persona 编译与冻结 messages
-│   ├── benchmark.mjs           运行、盲视图、评分、揭晓、导出
-│   ├── provider.mjs            provider-neutral dispatch seam
-│   ├── codex-subscription.mjs  受限的本地 Codex adapter
-│   ├── session-store.mjs       原子本地 JSON persistence
-│   └── starter-kit.mjs         公开版首次运行材料
-├── public/                     无依赖浏览器界面与主题
-├── examples/                   合成的公开 persona 与对话文件
-├── test/                       离线 Node 测试套件
-├── ARCHITECTURE.md             面向维护者与本地 coding agent 的规范
-├── SECURITY.md                 安全与隐私报告方式
-└── LICENSE                     具有约束力的非商业许可证
-```
+- Masquerade 是单人、loopback-only 的本地工具，没有托管模式、远程鉴权或多用户隔离。
+- 公开版目前只测试文本；不会重放媒体、tools、function call 或平台特有聊天功能。
+- 没有自动裁判，也不声称一轮结果具有统计显著性。Masquerade 只记录你的评分；当采样波动很重要时，重复运行仍然有意义。
+- 供应商可能改变行为、返回非确定性文本、调用失败，或者直接在正文里自报模型身份。Masquerade 会保留原始回答，不会为了维持面具而改写内容。
 
-如果你准备让本地 AI 修改或部署 Masquerade，请先把 [ARCHITECTURE.md](ARCHITECTURE.md) 给它。那里定义了公开/私人边界、稳定数据契约、prompt parity、provider seam、盲测状态规则与发布检查项。
+## 开发与维护
 
-## 验证源码
+本地验证：
 
 ```sh
 npm run verify
 ```
 
-这个命令会运行离线测试套件与 public-tree 隐私扫描。测试只使用进程内 response stub，不会调用任何真实供应商；覆盖范围包括导入格式、场景选择、persona 编译、provider 行为、Codex 隔离设置、揭晓前身份封存、评分与揭晓、starter material、界面 source 选择以及两套视觉主题。扫描器会检查 Git 实际准备发布的文件，拒绝空遍历，并阻止 runtime session、私人机器标记、credential-bearing 路径与 secret-like 内容进入公开树。
+这个命令会运行离线 Node 测试套件与 public-tree 隐私扫描，不会调用真实模型供应商。
 
-准备发布时，还应该完成一次本地浏览器完整流程：
+实现细节与维护规则：
 
-```text
-加载材料 -> 选择场景 -> 连接两个测试 endpoint
--> 运行 -> 为所有成功回答评分 -> 揭晓 -> 导出
-```
+- [ARCHITECTURE.md](ARCHITECTURE.md) — runtime 边界、prompt parity、provider seam、盲测状态规则与发布检查；
+- [SECURITY.md](SECURITY.md) — 凭据、本地存储、Codex 隔离与安全报告；
+- [CONTRIBUTING.md](CONTRIBUTING.md) — 项目维护方式；
+- [examples/couple/README.md](examples/couple/README.md) — 公开的 Artemis / You-and-Arti starter example。
 
-不要用私人 persona 或真实聊天内容制作公开截图、fixture、issue 或测试。
-
-## v0.2 的诚实限制
-
-- 单人、loopback-only；没有账号系统、远程鉴权、多用户隔离或托管部署加固。
-- OpenAI-compatible 供应商必须支持这里使用的 Chat Completions 请求与响应格式。
-- Codex 订阅支持取决于兼容的本地 Codex、ChatGPT-managed 登录、账号可见模型，以及当前适配器使用的 experimental app-server 字段。
-- 仅支持文本；不会重放媒体、tools、function call 或平台特有聊天功能。
-- 没有自动裁判。Masquerade 记录你的评分，不声称存在客观冠军。
-- 没有置信区间或显著性检验；当采样波动很重要时，请重复运行。
-- 面具会让普通的身份元数据在揭晓前留在页面之外，但它不是阻止电脑所有者读取本地 session 或修改源码的安全边界。
-- 供应商返回的正文可能会自己说出模型身份；Masquerade 不会为了藏身份而改写候选回答。
-- Session 会保留可复现的输入记录，但不能保证非确定性供应商下一次返回完全相同的文字。
+如果你准备让本地 coding agent 修改 Masquerade，请先把 `ARCHITECTURE.md` 给它。
 
 ## 许可证
 
