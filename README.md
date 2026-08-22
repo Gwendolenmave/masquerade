@@ -186,7 +186,7 @@ If you ask a local coding agent to modify Masquerade, give it `ARCHITECTURE.md` 
 
 ## Licence
 
-Masquerade is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Personal use, study, modification, and noncommercial sharing are permitted under the licence. Commercial use requires separate permission.
+Masquerade is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Personal use, study, modification, and noncommercial sharing are permitted under the licence. Commercial use requires separate permission.
 
 PolyForm Noncommercial is **not** an OSI-approved open-source licence, and this project does not describe it as one. [Licence notes](LICENSE-NOTES.md) explain the practical boundary without changing the official terms.
 
