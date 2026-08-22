@@ -188,7 +188,7 @@ npm run verify
 
 Masquerade 采用 [PolyForm Noncommercial License 1.0.0](LICENSE.md)，以 source-available、仅限非商业用途的方式发布。依照许可证，可以个人使用、学习、修改与非商业分享；商业使用需要另行取得许可。
 
-PolyForm Noncommercial **不是** OSI 认可的开源许可证，本项目也不会把它描述成开源许可证。[许可证说明](LICENSE-NOTES.md)负责解释实际边界，但不会修改正式条款。
+PolyForm Noncommercial **不是** OSI 认可的开源许可证，因此本仓库把自己描述为 source-available，而不是 open source。
 
 许可人与维护者为 **Gwendolen**（GitHub：[`@Gwendolenmave`](https://github.com/Gwendolenmave)）。项目采用封闭维护；详见[贡献说明](CONTRIBUTING.md)与[安全政策](SECURITY.md)。
 
