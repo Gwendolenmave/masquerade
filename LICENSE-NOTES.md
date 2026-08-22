@@ -2,7 +2,7 @@
 
 **This file explains. It does not govern.**
 
-The licence is `LICENSE`, which contains the official, unmodified text of the **PolyForm Noncommercial License 1.0.0**. Nothing written here adds a permission, adds a condition, removes one, or changes what that text means. If anything below appears to conflict with `LICENSE`, `LICENSE` is what applies.
+The licence is `LICENSE.md`, which contains the official, unmodified text of the **PolyForm Noncommercial License 1.0.0**. Nothing written here adds a permission, adds a condition, removes one, or changes what that text means. If anything below appears to conflict with `LICENSE.md`, `LICENSE.md` is what applies.
 
 This is not legal advice. If your situation is unclear, read the licence itself and take advice about your own circumstances.
 
@@ -34,7 +34,7 @@ The trade is deliberate: this is **not** an OSI-approved open-source licence, an
 - **Sharing your modifications noncommercially**, keeping the licence and required notices with them: yes, under the licence's distribution terms.
 - **Commercial use** — selling it, offering it as a paid or ad-supported service, or using it as part of a commercial product: **not under this licence.** Ask the licensor; see [Licensor](#licensor) above.
 
-The licence's own definitions of noncommercial purposes, personal uses, noncommercial organizations, and fair use are in `LICENSE`. Read those rather than this summary when it matters.
+The licence's own definitions of noncommercial purposes, personal uses, noncommercial organizations, and fair use are in `LICENSE.md`. Read those rather than this summary when it matters.
 
 ## Your data is not covered by any of this
 
