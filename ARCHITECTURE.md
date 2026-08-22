@@ -446,7 +446,7 @@ Before publication:
 2. Confirm `data/sessions/*.json`, temporary files, and local logs are excluded.
 3. Search tracked content for credentials, absolute user paths, private names, private repository coordinates, and non-synthetic conversations.
 4. Verify README links and the English/Chinese cross-links.
-5. Verify `LICENSE` is byte-identical to the official unmodified PolyForm Noncommercial 1.0.0 text used by Public Delos.
+5. Verify `LICENSE.md` is byte-identical to the official unmodified PolyForm Noncommercial 1.0.0 text used by Public Delos.
 6. Start the server and confirm `/api/health` reports `loopbackOnly: true`.
 7. Complete the browser path with synthetic or disposable test endpoints: import or preset -> recommend -> run -> rate -> reveal -> export.
 8. Confirm the sealed API response contains no candidate map, model identity, transport evidence, latency, usage, or provider-specific error.
